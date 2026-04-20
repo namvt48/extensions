@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Idea Organizer</title>
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <link rel="stylesheet" href="../styles/common.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup-wrap">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="popup-logo">
+        <span class="popup-logo-icon">💡</span>
+        <div>
+          <div class="popup-logo-title">Idea Organizer</div>
+          <div class="popup-logo-sub">AI-Powered Whiteboard</div>
+        </div>
+      </div>
+      <div class="popup-header-actions">
+        <button class="btn btn-ghost btn-icon btn-sm" id="btnTheme" title="Toggle theme">🌙</button>
+        <button class="btn btn-ghost btn-icon btn-sm" id="btnSettings" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main CTA -->
+    <div class="popup-cta">
+      <button class="btn btn-primary btn-lg w-full" id="btnNewWhiteboard">
+        ✨ Create New Whiteboard
+      </button>
+    </div>
+
+    <div class="quick-actions">
+      <button class="btn btn-secondary btn-sm" id="btnTodayBoard">
+        ☀️ Today Board
+      </button>
+      <button class="btn btn-secondary btn-sm" id="btnCaptureWindow">
+        🗂️ Capture Window
+      </button>
+    </div>
+
+    <!-- Status row -->
+    <div class="status-row">
+      <div class="status-item">
+        <span class="status-dot offline" id="cloudDot"></span>
+        <span id="cloudStatus">Cloud: Not connected</span>
+      </div>
+      <div class="status-item">
+        <span class="status-dot offline" id="obsidianDot"></span>
+        <span id="obsidianStatus">Obsidian: Off</span>
+      </div>
+      <div class="status-item">
+        <span class="status-dot offline" id="aiDot"></span>
+        <span id="aiStatus">AI: Not set</span>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Recent workspaces -->
+    <div class="recent-section">
+      <div class="recent-header">
+        <span class="recent-title">📋 Recent Whiteboards</span>
+        <div class="recent-actions">
+          <button class="btn btn-ghost btn-sm" id="btnStarred" title="Show starred boards">⭐ Starred</button>
+          <button class="btn btn-ghost btn-sm" id="btnRefresh" title="Refresh">↺</button>
+        </div>
+      </div>
+      <div id="recentList" class="recent-list">
+        <div class="recent-loading">
+          <div class="spinner spinner-sm"></div>
+          <span>Loading...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="popup-footer">
+      <button class="btn btn-ghost btn-sm" id="btnSync">
+        ☁️ Sync All
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btnWeeklyReview">
+        🗓️ Weekly Review
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btnOpenEditor">
+        ↗ Open Editor
+      </button>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

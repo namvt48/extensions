@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Whiteboard - Idea Organizer</title>
+  <link rel="stylesheet" href="../styles/variables.css" />
+  <link rel="stylesheet" href="../styles/common.css" />
+  <link rel="stylesheet" href="editor.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <span class="logo-icon">💡</span>
+        <span class="logo-text">AI Whiteboard</span>
+      </div>
+      <div class="wb-title-wrap">
+        <input
+          type="text"
+          id="wbTitle"
+          class="wb-title-input"
+          placeholder="Untitled Whiteboard"
+          maxlength="80"
+        />
+      </div>
+    </div>
+
+    <nav class="header-nav">
+      <button class="nav-btn active" data-tab="editor" title="Editor">
+        <span>✏️</span> Editor
+      </button>
+      <button class="nav-btn" data-tab="normalize" title="Normalize">
+        <span>🧾</span> Normalize
+      </button>
+      <button class="nav-btn" data-tab="mindmap" title="Mindmap">
+        <span>🗺️</span> Mindmap
+      </button>
+      <button class="nav-btn" data-tab="insights" title="Insights">
+        <span>📊</span> Insights
+      </button>
+      <button class="nav-btn" data-tab="actions" title="Actions">
+        <span>✅</span> Actions
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <div class="sync-status" id="syncStatus">
+        <span class="status-dot offline" id="syncDot"></span>
+        <span id="syncText">Offline</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnNew" title="New whiteboard">
+        + New
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btnOpen" title="Open whiteboard">
+        📂 Open
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btnHistory" title="Version history">
+        🕘 History
+      </button>
+      <button class="btn btn-ghost btn-sm" id="btnStar" type="button" title="Star whiteboard">
+        ☆ Star
+      </button>
+      <div class="dropdown" id="exportDropdown">
+        <button class="btn btn-secondary btn-sm" id="btnExport">
+          Export ▾
+        </button>
+        <div class="dropdown-menu" id="exportMenu">
+          <button class="dropdown-item" data-format="markdown">📄 Markdown</button>
+          <button class="dropdown-item" data-format="json">{ } JSON</button>
+          <button class="dropdown-item" data-format="text">📝 Text</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btnSync" title="Sync to cloud">
+        ☁️ Sync
+      </button>
+      <button class="btn btn-ghost btn-icon" id="btnSettings" title="Settings">⚙️</button>
+      <button class="btn btn-ghost btn-icon" id="btnTheme" title="Toggle theme">🌙</button>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main">
+    <!-- Editor Tab -->
+    <div class="tab-panel active" id="tab-editor">
+      <div class="editor-layout">
+        <!-- Left: Raw Input -->
+        <section class="panel panel-input">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span>📝</span> Raw Ideas
+            </h2>
+            <div class="panel-actions">
+              <span class="word-count" id="wordCount">0 words</span>
+              <button class="btn btn-ghost btn-sm" id="btnClear" title="Clear input">
+                Clear
+              </button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <textarea
+              id="rawIdeas"
+              class="ideas-input"
+              placeholder="Just dump your ideas here... it can be messy!
+
+• Brainstorm anything
+• Use bullet points or not
+• Different languages OK
+• Fragments are fine
+• The AI will organize everything for you ✨"
+            ></textarea>
+          </div>
+          <div class="panel-footer">
+            <div class="ai-controls">
+              <div class="ai-primary-actions">
+                <button class="btn btn-primary" id="btnProcess" disabled>
+                  <span id="processIcon">🧠</span>
+                  <span id="processText">Organize with AI</span>
+                </button>
+                <button class="btn btn-secondary" id="btnCopyPrompt" type="button">
+                  📋 Copy AI Prompt
+                </button>
+                <button class="btn btn-secondary" id="btnPasteJson" type="button">
+                  📥 Paste JSON Result
+                </button>
+              </div>
+            </div>
+            <div class="ai-secondary-actions">
+              <button class="btn btn-ghost btn-sm" id="btnProcessSelection" type="button" disabled>
+                🎯 Organize Selection
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btnNormalizeSelection" type="button" disabled>
+                🧾 Normalize Selection
+              </button>
+            </div>
+            <div class="editor-tool-row">
+              <div class="capture-controls">
+                <button class="btn btn-ghost btn-sm" id="btnPasteClipboardRaw" type="button">
+                  📋 Paste Clipboard
+                </button>
+              </div>
+            </div>
+            <div class="processing-bar" id="processingBar" hidden>
+              <div class="processing-bar-fill"></div>
+              <span class="processing-label" id="processingLabel">Analyzing ideas...</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Organized Output -->
+        <section class="panel panel-output">
+          <div class="panel-header">
+            <h2 class="panel-title">
+              <span>🧠</span> Organized Ideas
+            </h2>
+            <div class="panel-actions panel-actions-wrap">
+              <input
+                type="search"
+                id="outputSearch"
+                class="panel-search-input"
+                placeholder="Search output"
+              />
+              <select id="outputPriorityFilter" class="input-select input-select-sm">
+                <option value="all">All priorities</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+              <span class="word-count" id="outputResultCount" hidden></span>
+              <button class="btn btn-ghost btn-sm" id="btnEditOutput" title="Edit organized output" hidden>
+                ✏️ Edit
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btnCopyOutput" title="Copy all" hidden>
+                📋 Copy
+              </button>
+              <button class="btn btn-ghost btn-sm" id="btnSyncObsidian" title="Export one-way to Obsidian" hidden>
+                📖 Export to Obsidian
+              </button>
+            </div>
+          </div>
+          <div class="panel-body" id="organizedOutput">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">✨</div>
+              <p class="empty-title">Your organized ideas will appear here</p>
+              <p class="empty-subtitle">Enter your ideas on the left and click "Organize with AI"</p>
+            </div>
+            <div id="outputContent" hidden></div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-normalize">
+      <section class="panel panel-full">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <span>🧾</span> Normalized Whiteboard
+          </h2>
+          <div class="panel-actions panel-actions-wrap">
+            <button class="btn btn-secondary btn-sm" id="btnNormalizeText" type="button">
+              ✨ Normalize with AI
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnCopyNormalizePrompt" type="button">
+              📋 Copy Normalize Prompt
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btnPasteNormalize" type="button">
+              📥 Paste Result
+            </button>
+            <button class="btn btn-ghost btn-sm" id="btnCopyNormalized" type="button" hidden>
+              📋 Copy
+            </button>
+          </div>
+        </div>
+        <div class="panel-body normalize-panel-body" id="normalizedOutput">
+          <div class="empty-state" id="normalizedEmpty">
+            <div class="empty-icon">🧾</div>
+            <p class="empty-title">Normalized notes will appear here</p>
+            <p class="empty-subtitle">This tab only cleans up wording and order. It should preserve the original meaning and details from your raw whiteboard.</p>
+          </div>
+          <pre id="normalizedContent" class="normalized-content" hidden></pre>
+          <section class="normalize-diff" id="normalizeDiffSection" hidden>
+            <div class="normalize-diff-header">
+              <h3>Diff vs Raw Ideas</h3>
+              <span class="normalize-diff-subtitle">Removed lines are red. Added lines are green.</span>
+            </div>
+            <div id="normalizeDiffContent" class="normalize-diff-content"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <!-- Mindmap Tab -->
+    <div class="tab-panel" id="tab-mindmap">
+      <div class="mindmap-toolbar">
+        <div class="mindmap-toolbar-left">
+          <button class="btn btn-ghost btn-sm" id="btnFitScreen">Fit Screen</button>
+          <button class="btn btn-ghost btn-sm" id="btnZoomIn">+</button>
+          <button class="btn btn-ghost btn-sm" id="btnZoomOut">-</button>
+          <span class="zoom-display" id="zoomDisplay">100%</span>
+          <select id="mindmapColorMode" class="input-select input-select-sm">
+            <option value="category">Category Colors</option>
+            <option value="priority">Priority Colors</option>
+          </select>
+        </div>
+        <div class="mindmap-toolbar-right">
+          <button class="btn btn-secondary btn-sm" id="btnExportSVG">Export SVG</button>
+          <button class="btn btn-secondary btn-sm" id="btnExportPNG">Export PNG</button>
+        </div>
+      </div>
+      <div id="mindmapContainer" class="mindmap-container">
+        <div class="mindmap-empty" id="mindmapEmpty">
+          <div class="empty-icon">🗺️</div>
+          <p>Mindmap will appear after AI processing</p>
+        </div>
+      </div>
+      <aside class="mindmap-overview" id="mindmapOverview" hidden></aside>
+      <!-- Node detail panel -->
+      <div class="node-detail" id="nodeDetail" hidden>
+        <button class="node-detail-close" id="btnCloseDetail">×</button>
+        <h4 id="nodeDetailTitle"></h4>
+        <p id="nodeDetailBody" class="node-detail-body"></p>
+        <div id="nodeDetailTags"></div>
+        <div id="nodeDetailSteps"></div>
+      </div>
+    </div>
+
+    <!-- Insights Tab -->
+    <div class="tab-panel" id="tab-insights">
+      <div class="insights-container" id="insightsContainer">
+        <div class="empty-state">
+          <div class="empty-icon">📊</div>
+          <p class="empty-title">No insights yet</p>
+          <p class="empty-subtitle">Process your ideas first to see insights</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-actions">
+      <div class="actions-container" id="actionsContainer">
+        <div class="empty-state">
+          <div class="empty-icon">✅</div>
+          <p class="empty-title">No actions yet</p>
+          <p class="empty-subtitle">Process your ideas first to build an action mode view.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Open Whiteboard Modal -->
+  <div class="modal-overlay" id="modalOpen" hidden>
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Open Whiteboard</h3>
+        <button class="modal-close" id="btnCloseModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="wbList" class="wb-list">
+          <div class="spinner"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPasteJson" hidden>
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>Paste JSON Result</h3>
+        <button class="modal-close" id="btnClosePasteJson" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="manual-helper-text">
+          Paste raw JSON or a fenced code block copied from ChatGPT, Gemini, or DeepSeek.
+        </p>
+        <textarea
+          id="pasteJsonInput"
+          class="manual-json-input"
+          placeholder='Paste JSON result here...'
+          spellcheck="false"
+        ></textarea>
+        <div id="pasteJsonError" class="paste-json-error" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnPasteFromClipboard" type="button">Paste Clipboard</button>
+        <button class="btn btn-secondary" id="btnCancelPasteJson" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btnApplyPasteJson" type="button">Import JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalPasteNormalize" hidden>
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3>Paste Normalized Result</h3>
+        <button class="modal-close" id="btnClosePasteNormalize" type="button">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="manual-helper-text">
+          Paste the cleaned-up text from your AI chat. Plain text is best. Markdown bullets are also fine.
+        </p>
+        <textarea
+          id="pasteNormalizeInput"
+          class="manual-json-input"
+          placeholder='Paste normalized text here...'
+          spellcheck="false"
+        ></textarea>
+        <div id="pasteNormalizeError" class="paste-json-error" hidden></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnPasteNormalizeClipboard" type="button">Paste Clipboard</button>
+        <button class="btn btn-secondary" id="btnCancelPasteNormalize" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btnApplyPasteNormalize" type="button">Import Text</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalHistory" hidden>
+    <div class="modal modal-history">
+      <div class="modal-header">
+        <h3>Version History</h3>
+        <button class="modal-close" id="btnCloseHistory" type="button">×</button>
+      </div>
+      <div class="modal-body modal-history-body">
+        <div id="historyList" class="history-list"></div>
+        <div id="historyPreview" class="history-preview">
+          <div class="history-preview-empty">Choose a snapshot to preview it here.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCloseHistoryFooter" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script type="module" src="editor.js"></script>
+</body>
+</html>
