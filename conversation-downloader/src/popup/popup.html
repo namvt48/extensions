@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat Exporter</title>
+  <link rel="stylesheet" href="../styles/common.css" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo-placeholder" aria-hidden="true">💬</div>
+    <div>
+      <div class="header-title">Chat Exporter</div>
+    </div>
+    <button id="btnSettings" class="btn-icon" title="Settings" aria-label="Open settings">⚙️</button>
+    <button id="btnTheme" class="btn-icon" title="Toggle theme" aria-label="Toggle dark/light mode">🌙</button>
+  </header>
+
+  <!-- Platform Badge -->
+  <div class="platform-badge" id="platformBadge">
+    <div class="platform-dot" id="platformDot"></div>
+    <span id="platformLabel">Detecting platform...</span>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content" id="mainContent">
+
+    <!-- Unsupported state (hidden by default) -->
+    <div class="unsupported" id="unsupportedView" style="display:none">
+      <div class="unsupported-icon">🔍</div>
+      <div class="unsupported-title">Platform Not Supported</div>
+      <div class="unsupported-desc">
+        Navigate to a supported AI chat platform to export conversations.
+      </div>
+      <div class="unsupported-platforms">
+        <span class="platform-tag">ChatGPT</span>
+        <span class="platform-tag">Claude</span>
+        <span class="platform-tag">Gemini</span>
+      </div>
+    </div>
+
+    <!-- Download section -->
+    <div class="download-section" id="downloadSection">
+      <button id="btnDownloadCurrent" class="btn-download btn-download-primary" disabled>
+        <span class="btn-icon-inner">📥</span>
+        <span class="btn-download-text">
+          <span class="btn-download-title">Download Current Chat</span>
+          <span class="btn-download-desc">Export conversation đang mở</span>
+        </span>
+      </button>
+
+      <button id="btnDownloadAll" class="btn-download btn-download-secondary" disabled>
+        <span class="btn-icon-inner">📦</span>
+        <span class="btn-download-text">
+          <span class="btn-download-title">Download All History</span>
+          <span class="btn-download-desc">Export toàn bộ lịch sử hội thoại</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Progress bar -->
+    <div class="progress-section" id="progressSection">
+      <div class="progress-header">
+        <span class="progress-label" id="progressLabel">Preparing...</span>
+        <span class="progress-stats" id="progressStats"></span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <button id="btnCancel" class="btn-cancel">Cancel</button>
+    </div>
+
+    <!-- Divider -->
+    <div class="divider"></div>
+
+    <!-- History -->
+    <div class="history-section" id="historySection">
+      <div class="history-header">
+        <span class="history-title">Recent Downloads</span>
+        <button id="btnClearHistory" class="btn-clear-history">Clear all</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty" id="historyEmpty">
+          <div class="history-empty-icon">📂</div>
+          <div>No downloads yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings panel -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-group">
+        <div class="settings-group-title">Export</div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="toggleMetadata">
+            Include Metadata
+            <span class="settings-label-sub">YAML frontmatter + thông tin chi tiết</span>
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="toggleMetadata" checked />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="selectFilename">File Naming</label>
+          <select class="settings-select" id="selectFilename">
+            <option value="timestamp_title">Date + Title</option>
+            <option value="title">Title only</option>
+            <option value="timestamp">Date only</option>
+          </select>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="selectImage">Image Handling</label>
+          <select class="settings-select" id="selectImage">
+            <option value="link">External links</option>
+            <option value="base64">Embed base64</option>
+            <option value="skip">Skip images</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">Appearance</div>
+        <div class="settings-row">
+          <label class="settings-label" for="selectTheme">Theme</label>
+          <select class="settings-select" id="selectTheme">
+            <option value="auto">Auto (System)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">History</div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="selectAutoClear">Auto-clear History</label>
+          <select class="settings-select" id="selectAutoClear">
+            <option value="never">Never</option>
+            <option value="7">After 7 days</option>
+            <option value="30">After 30 days</option>
+          </select>
+        </div>
+
+        <div class="settings-row">
+          <label class="settings-label" for="toggleSound">
+            Notification Sound
+          </label>
+          <label class="toggle">
+            <input type="checkbox" id="toggleSound" checked />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <div class="settings-group-title">About</div>
+        <div style="font-size:12px; color: var(--text-muted); line-height:1.6; padding: 4px 0;">
+          Chat Conversation Exporter v1.0.0<br/>
+          Exports ChatGPT, Claude &amp; Gemini conversations to Markdown.
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /.main-content -->
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="../utils/storage.js"></script>
+  <script src="../utils/markdown.js"></script>
+  <script src="../utils/download.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
